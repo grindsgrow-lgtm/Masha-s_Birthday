@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, MASHA 🎂</title>
+
+<style>
+:root{
+  --bg1:#ffd1dc;
+  --bg2:#fff7d6;
+  --accent:#ff62a5;
+  --accent2:#6ecbff;
+  --card:rgba(255,255,255,.75);
+}
+
+.theme-sky{
+  --bg1:#c9e9ff;
+  --bg2:#f7e3ff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  background:linear-gradient(120deg,var(--bg1),var(--bg2));
+  background-size:200% 200%;
+  animation:bg 10s infinite alternate;
+  overflow-x:hidden;
+}
+
+@keyframes bg{to{background-position:100% 50%}}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+  display:grid;
+  gap:16px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.badge{
+  padding:8px 14px;
+  border-radius:999px;
+  background:var(--card);
+  font-weight:700;
+}
+
+.countdown{
+  background:var(--card);
+  padding:8px 14px;
+  border-radius:14px;
+  font-weight:800;
+}
+
+.title{
+  text-align:center;
+  font-size:clamp(36px,5vw,60px);
+  font-weight:900;
+}
+
+.maria{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;
+  color:transparent;
+  position:relative;
+}
+
+.maria::after{
+  content:"✨";
+  position:absolute;
+  right:-1.2ch;
+  animation:twinkle 1.5s infinite;
+}
+
+@keyframes twinkle{50%{transform:scale(1.3)}}
+
+.card{
+  background:var(--card);
+  padding:22px;
+  border-radius:22px;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+}
+
+button{
+  padding:12px;
+  border:none;
+  border-radius:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* effects */
+.sky{position:fixed;inset:0;pointer-events:none}
+#fx{position:fixed;inset:0;pointer-events:none}
+
+.confetti{
+  position:fixed;
+  top:-10px;
+  width:10px;
+  height:16px;
+  animation:fall linear forwards;
+}
+
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(720deg)}
+}
+
+/* 💖 HEART RAIN */
+.heart{
+  position:fixed;
+  top:-30px;
+  font-size:18px;
+  color:#ff4d88;
+  animation:heartFall linear forwards;
+  pointer-events:none;
+  font-weight:700;
+}
+
+@keyframes heartFall{
+  to{
+    transform:translateY(110vh) translateX(40px) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* sparkle */
+.sparkle{
+  position:fixed;
+  width:8px;
+  height:8px;
+  background:gold;
+  border-radius:50%;
+  pointer-events:none;
+  animation:spark 1s linear forwards;
+}
+
+@keyframes spark{
+  to{transform:translateY(-40px) scale(0); opacity:0}
+}
+
+/* modal */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.3);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal{
+  background:var(--card);
+  padding:24px;
+  border-radius:22px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fx"></canvas>
+<div class="sky" id="sky"></div>
+
+<div class="container">
+
+<header>
+  <span class="badge">🎂 Birthday Wish</span>
+  <span class="countdown" id="countdown">⏳ Loading…</span>
+  <button id="themeBtn">🌈 Theme</button>
+</header>
+
+<h1 class="title">Happy Birthday, <span class="maria">MASHA</span> 💖</h1>
+
+<div class="card">
+  <p class="wish">Dear <strong class="maria">MASHA</strong>, wishing you endless happiness and love 🎉</p>
+</div>
+
+<div class="controls">
+  <button id="confettiBtn">🎊 Confetti</button>
+  <button id="balloonBtn">🎈 Balloons</button>
+  <button id="fireworkBtn">🎆 Fireworks</button>
+  <button id="heartBtn">💖 Name Hearts</button>
+  <button id="surpriseBtn">🎁 Surprise</button>
+  <button id="shuffleBtn">💌 New Message</button>
+  <button id="copyBtn">📋 Copy Wish</button>
+</div>
+
+<footer style="text-align:center">Made for <span class="maria">MASHA</span> 💗</footer>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3>For <span class="maria">MASHA</span> 🫶</h3>
+    <p id="modalText"></p>
+    <button id="closeModal">Close</button>
+  </div>
+</div>
+
+<script>
+/* THEME */
+themeBtn.onclick=()=>document.body.classList.toggle("theme-sky");
+
+/* COUNTDOWN (next midnight) */
+const cd=document.getElementById("countdown");
+const target=new Date(); target.setHours(24,0,0,0);
+setInterval(()=>{
+  let d=target-new Date(); if(d<0)d=0;
+  cd.textContent=`⏳ ${Math.floor(d/3600000)}h ${Math.floor(d%3600000/60000)}m ${Math.floor(d%60000/1000)}s`;
+},1000);
+
+/* VIBRATION */
+function vibrate(){ if(navigator.vibrate) navigator.vibrate(150); }
+
+/* SPARKLE */
+document.addEventListener("click",e=>{
+  for(let i=0;i<6;i++){
+    const s=document.createElement("div");
+    s.className="sparkle";
+    s.style.left=e.clientX+Math.random()*20-10+"px";
+    s.style.top=e.clientY+Math.random()*20-10+"px";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1000);
+  }
+  vibrate();
+});
+
+/* CONFETTI */
+function confetti(){
+  for(let i=0;i<120;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=`hsl(${Math.random()*360},90%,65%)`;
+    c.style.animationDuration=4+Math.random()*3+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),7000);
+  }
+}
+confettiBtn.onclick=confetti;
+
+/* BALLOONS */
+function balloons(){
+  for(let i=0;i<15;i++){
+    const b=document.createElement("div");
+    b.style.position="absolute";
+    b.style.bottom="-80px";
+    b.style.left=Math.random()*100+"vw";
+    b.style.width="50px";
+    b.style.height="65px";
+    b.style.borderRadius="50%";
+    b.style.background=`hsl(${Math.random()*360},80%,70%)`;
+    sky.appendChild(b);
+    b.animate([{transform:"translateY(0)"},{transform:"translateY(-120vh)"}],{duration:9000});
+    setTimeout(()=>b.remove(),9000);
+  }
+}
+balloonBtn.onclick=balloons;
+
+/* 💖 NAME HEARTS RAIN */
+function hearts(){
+  for(let i=0;i<25;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="💖 MASHA";
+    h.style.left=Math.random()*100+"vw";
+    h.style.animationDuration=5+Math.random()*4+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),9000);
+  }
+}
+heartBtn.onclick=hearts;
+
+/* FIREWORKS */
+const canvas=fx,ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();addEventListener("resize",resize);
+let particles=[];
+function fireworks(){
+  for(let i=0;i<90;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height/2,
+      vx:(Math.random()-0.5)*6,
+      vy:(Math.random()-0.5)*6,
+      life:80,
+      color:`hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+}
+fireworkBtn.onclick=fireworks;
+(function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx;p.y+=p.vy;p.life--;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.life<=0)particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+})();
+
+/* SURPRISE */
+const lines=[
+  "You are amazing 💖",
+  "Keep smiling always ✨",
+  "Enjoy your special day 🎂",
+  "You are truly special 🌸"
+];
+surpriseBtn.onclick=()=>{
+  modalText.innerHTML=lines[Math.floor(Math.random()*lines.length)];
+  modal.style.display="flex";
+  vibrate();
+};
+closeModal.onclick=()=>modal.style.display="none";
+
+/* SHUFFLE */
+shuffleBtn.onclick=()=>{
+  document.querySelector(".wish").innerHTML=
+  lines[Math.floor(Math.random()*lines.length)];
+};
+
+/* COPY */
+copyBtn.onclick=async()=>{
+  await navigator.clipboard.writeText(document.querySelector(".wish").innerText);
+  alert("Wish Copied 💖");
+};
+
+/* AUTO START */
+window.onload=()=>{
+  confetti();
+  balloons();
+  fireworks();
+  hearts();
+};
+</script>
+
+</body>
+</html>
